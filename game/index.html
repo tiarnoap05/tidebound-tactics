@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIDEBOUND — Tactics of the Sinking Isles</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌊</text></svg>">
+<style>
+  :root{
+    --ink:#f3e9d2; --ink-dim:#c9b995; --gold:#e8b64c; --gold-2:#f6d488;
+    --teal:#2ec4b6; --deep:#0b1d26; --panel:#122a36; --panel-2:#173544;
+    --line:#2b4a5a; --red:#e4572e; --green:#7bc950; --blue:#4ea8de;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; user-select:none; -webkit-user-select:none;}
+  html,body{height:100%;}
+  body{
+    background:
+      radial-gradient(1200px 700px at 50% -10%, #1d4356 0%, transparent 60%),
+      radial-gradient(900px 600px at 85% 110%, #12303c 0%, transparent 55%),
+      linear-gradient(180deg,#08161f 0%,#0b1d26 55%,#06121a 100%);
+    color:var(--ink);
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+  }
+  #frame{
+    position:relative; width:1280px; height:800px; flex:0 0 auto;
+    transform-origin:center center;
+    background:linear-gradient(180deg,#10262f,#0c1e28);
+    border:1px solid #2b4a5a; border-radius:14px;
+    box-shadow:0 30px 80px rgba(0,0,0,.65), 0 0 0 4px rgba(232,182,76,.06), inset 0 1px 0 rgba(246,212,136,.15);
+    overflow:hidden;
+  }
+  /* ---------- top bar ---------- */
+  #topbar{
+    height:56px; display:flex; align-items:center; gap:18px; padding:0 16px;
+    background:linear-gradient(180deg,#173544,#122a36);
+    border-bottom:1px solid var(--line);
+  }
+  #logo{
+    font-family:Georgia,"Times New Roman",serif; font-size:26px; font-weight:700;
+    letter-spacing:4px; color:var(--gold-2);
+    text-shadow:0 2px 0 rgba(0,0,0,.45), 0 0 22px rgba(232,182,76,.35);
+    white-space:nowrap;
+  }
+  #logo small{display:block; font-size:9px; letter-spacing:3.2px; color:var(--ink-dim); font-weight:400; margin-top:-3px;}
+  .topstat{display:flex; flex-direction:column; line-height:1.15;}
+  .topstat b{font-size:15px; color:#fff;}
+  .topstat span{font-size:10px; letter-spacing:1.6px; color:var(--ink-dim); text-transform:uppercase;}
+  #tidewrap{flex:1; display:flex; align-items:center; gap:10px; justify-content:center;}
+  #tidelabel{font-size:11px; letter-spacing:2px; color:var(--teal); text-transform:uppercase; white-space:nowrap;}
+  #tidebar{width:280px; height:12px; border:1px solid var(--line); border-radius:7px; background:#0a1c26; overflow:hidden; position:relative;}
+  #tidefill{height:100%; width:0%; background:linear-gradient(90deg,#1b6f8f,#2ec4b6,#7fe7dc); transition:width .8s ease;}
+  .iconbtn{
+    width:38px; height:38px; border-radius:9px; border:1px solid var(--line);
+    background:linear-gradient(180deg,#1d4256,#15303f); color:var(--ink);
+    font-size:17px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  }
+  .iconbtn:hover{border-color:var(--gold); color:var(--gold-2);}
+  /* ---------- main split ---------- */
+  #main{display:flex; height:702px;}
+  #boardwrap{position:relative; width:936px; height:702px; flex:0 0 auto; background:#0a1c26;}
+  #board{display:block; width:936px; height:702px; cursor:pointer;}
+  #banner{
+    position:absolute; left:0; right:0; top:44%; transform:translateY(-50%);
+    text-align:center; pointer-events:none; opacity:0; transition:opacity .25s ease;
+    font-family:Georgia,serif; font-size:52px; font-weight:700; letter-spacing:8px;
+    color:#fff; text-shadow:0 3px 0 rgba(0,0,0,.5), 0 0 34px rgba(46,196,182,.55);
+  }
+  #banner.show{opacity:1;}
+  #banner.enemy{color:#ffb59d; text-shadow:0 3px 0 rgba(0,0,0,.5), 0 0 34px rgba(228,87,46,.6);}
+  /* ---------- side panel ---------- */
+  #side{
+    width:344px; flex:0 0 auto; display:flex; flex-direction:column; gap:10px;
+    padding:12px; background:linear-gradient(180deg,#122a36,#0f2430);
+    border-left:1px solid var(--line); overflow:hidden;
+  }
+  .card{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line); border-radius:11px; padding:10px 12px;
+    box-shadow:inset 0 1px 0 rgba(246,212,136,.08);
+  }
+  .card h3{font-size:10px; letter-spacing:2.4px; color:var(--gold); text-transform:uppercase; margin-bottom:6px; font-weight:700;}
+  #objective{font-size:13.5px; line-height:1.45; color:var(--ink);}
+  #objective b{color:var(--gold-2);}
+  /* unit card */
+  #unitcard{min-height:196px;}
+  #unithead{display:flex; gap:11px; align-items:center;}
+  #portrait{width:74px; height:74px; border-radius:10px; border:1px solid var(--line); background:#0a1c26; flex:0 0 auto;}
+  #unitname{font-family:Georgia,serif; font-size:21px; font-weight:700; color:#fff; line-height:1.05;}
+  #unitclass{font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--teal); margin-top:2px;}
+  #unitstatus{font-size:11.5px; color:var(--ink-dim); margin-top:3px; min-height:14px;}
+  .hpbar{height:13px; border-radius:7px; background:#0a1c26; border:1px solid var(--line); overflow:hidden; position:relative; margin-top:9px;}
+  .hpfill{height:100%; background:linear-gradient(90deg,#4d9e3f,#7bc950); transition:width .35s ease;}
+  .hpfill.low{background:linear-gradient(90deg,#b03a1e,#e4572e);}
+  .hptext{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:700; color:#fff; text-shadow:0 1px 2px #000;}
+  #statgrid{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:9px;}
+  .stat{background:#0d2230; border:1px solid #22404f; border-radius:8px; padding:5px 0 4px; text-align:center;}
+  .stat b{display:block; font-size:15px; color:#fff;}
+  .stat span{font-size:9px; letter-spacing:1.4px; color:var(--ink-dim); text-transform:uppercase;}
+  /* abilities */
+  #abilities{display:flex; flex-direction:column; gap:7px;}
+  .ability{
+    display:flex; align-items:center; gap:10px; text-align:left; width:100%;
+    background:linear-gradient(180deg,#1d4256,#15303f); border:1px solid var(--line);
+    border-radius:10px; padding:8px 11px; color:var(--ink); cursor:pointer; font-family:inherit;
+  }
+  .ability:hover:not(:disabled){border-color:var(--gold);}
+  .ability:disabled{opacity:.42; cursor:default;}
+  .ability .glyph{
+    width:34px; height:34px; flex:0 0 auto; border-radius:8px; display:flex; align-items:center; justify-content:center;
+    font-size:18px; background:radial-gradient(circle at 35% 30%, #2b5a72, #122a36); border:1px solid #35617a;
+  }
+  .ability .aname{font-size:14px; font-weight:700; color:#fff;}
+  .ability .adesc{font-size:11.5px; color:var(--ink-dim); line-height:1.3;}
+  .ability .cd{margin-left:auto; font-size:11px; color:var(--gold-2); white-space:nowrap; text-align:right;}
+  /* forecast */
+  #forecast{display:none;}
+  #forecast.show{display:block;}
+  .frow{display:flex; justify-content:space-between; font-size:13px; padding:2.5px 0; color:var(--ink);}
+  .frow b{color:#fff;}
+  .frow .good{color:var(--green);} .frow .bad{color:#ff9d7a;}
+  /* turn order + log */
+  #order{display:flex; gap:6px; flex-wrap:wrap;}
+  .pip{
+    width:30px; height:30px; border-radius:50%; border:2px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-size:14px; background:#0d2230; position:relative;
+  }
+  .pip.hero{border-color:var(--teal);} .pip.enemy{border-color:var(--red);}
+  .pip.done{opacity:.32; filter:grayscale(.7);}
+  .pip.dead{opacity:.16; filter:grayscale(1);}
+  #log{flex:1; overflow:hidden; font-size:12px; line-height:1.5; color:var(--ink-dim); display:flex; flex-direction:column; justify-content:flex-end;}
+  #log div{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  #log b{color:var(--ink);}
+  #endturn{
+    height:52px; border-radius:11px; border:1px solid #8a6420; cursor:pointer;
+    background:linear-gradient(180deg,#f0c35e,#d99a2b); color:#3a2703;
+    font-family:Georgia,serif; font-size:19px; font-weight:700; letter-spacing:2.5px;
+    box-shadow:0 4px 0 #8a6420, 0 8px 18px rgba(0,0,0,.4);
+  }
+  #endturn:hover:not(:disabled){filter:brightness(1.07);}
+  #endturn:active:not(:disabled){transform:translateY(2px); box-shadow:0 2px 0 #8a6420;}
+  #endturn:disabled{opacity:.45; cursor:default;}
+  /* ---------- bottom bar ---------- */
+  #bottombar{
+    height:42px; display:flex; align-items:center; gap:16px; padding:0 16px;
+    background:#0e222e; border-top:1px solid var(--line);
+    font-size:12px; color:var(--ink-dim); white-space:nowrap; overflow:hidden;
+  }
+  #bottombar b{color:var(--gold-2); font-weight:600;}
+  kbd{
+    background:#1d4256; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px;
+    padding:0 5px; font-family:inherit; font-size:11px; color:#fff;
+  }
+  /* ---------- overlays ---------- */
+  .overlay{
+    position:absolute; inset:0; display:none; align-items:center; justify-content:center;
+    background:radial-gradient(900px 560px at 50% 38%, rgba(23,53,68,.88), rgba(6,18,26,.94));
+    z-index:20; text-align:center; padding:40px;
+  }
+  .overlay.show{display:flex;}
+  .sheet{max-width:760px;}
+  .gametitle{
+    font-family:Georgia,serif; font-size:88px; font-weight:700; letter-spacing:14px; line-height:1;
+    background:linear-gradient(180deg,#fff3d6 15%,#f6d488 45%,#d99a2b 75%,#9a6b1c);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 4px 0 rgba(0,0,0,.45)) drop-shadow(0 0 30px rgba(232,182,76,.3));
+  }
+  .subtitle{font-size:15px; letter-spacing:5px; color:var(--teal); text-transform:uppercase; margin-top:8px;}
+  .lore{margin:22px auto 6px; font-size:15.5px; line-height:1.65; color:var(--ink); max-width:620px;}
+  .lore b{color:var(--gold-2);}
+  .bigbtn{
+    margin-top:26px; padding:15px 54px; border-radius:12px; border:1px solid #8a6420; cursor:pointer;
+    background:linear-gradient(180deg,#f0c35e,#d99a2b); color:#3a2703;
+    font-family:Georgia,serif; font-size:21px; font-weight:700; letter-spacing:3px;
+    box-shadow:0 5px 0 #8a6420, 0 12px 26px rgba(0,0,0,.45);
+  }
+  .bigbtn:hover{filter:brightness(1.08);}
+  .bigbtn:active{transform:translateY(2px); box-shadow:0 3px 0 #8a6420;}
+  .ghostbtn{
+    margin-top:14px; padding:10px 30px; border-radius:10px; border:1px solid var(--line); cursor:pointer;
+    background:rgba(23,53,68,.6); color:var(--ink); font-size:14px; letter-spacing:1.5px; font-family:inherit;
+  }
+  .ghostbtn:hover{border-color:var(--gold); color:var(--gold-2);}
+  .howto{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:26px; text-align:left;}
+  .howto .card{padding:12px 14px;}
+  .howto p{font-size:12.5px; line-height:1.55; color:var(--ink-dim);}
+  .howto p b{color:var(--ink);}
+  .stars{font-size:54px; letter-spacing:12px; color:var(--gold); text-shadow:0 0 26px rgba(232,182,76,.55); margin-top:10px;}
+  .stars .off{color:#33505f; text-shadow:none;}
+  #boons{display:flex; gap:14px; justify-content:center; margin-top:24px;}
+  .boon{
+    width:216px; padding:18px 16px 16px; border-radius:13px; cursor:pointer; text-align:center;
+    background:linear-gradient(180deg,#1d4256,#122a36); border:1px solid var(--line); color:var(--ink); font-family:inherit;
+  }
+  .boon:hover{border-color:var(--gold); transform:translateY(-3px);}
+  .boon .glyph{font-size:36px; display:block; margin-bottom:8px;}
+  .boon b{font-family:Georgia,serif; font-size:17px; color:#fff; display:block; margin-bottom:6px;}
+  .boon p{font-size:12.5px; line-height:1.5; color:var(--ink-dim);}
+  .sheet h2{font-family:Georgia,serif; font-size:44px; letter-spacing:6px; color:#fff; text-shadow:0 3px 0 rgba(0,0,0,.5);}
+  .sheet .sub{color:var(--teal); letter-spacing:3px; text-transform:uppercase; font-size:12px; margin-top:6px;}
+</style>
+</head>
+<body>
+<div id="frame">
+  <div id="topbar">
+    <div id="logo">TIDEBOUND<small>TACTICS OF THE SINKING ISLES</small></div>
+    <div class="topstat"><b id="mapname">—</b><span>Battle</span></div>
+    <div class="topstat"><b id="roundnum">1</b><span>Round</span></div>
+    <div id="tidewrap">
+      <div id="tidelabel">🌊 Tide</div>
+      <div id="tidebar"><div id="tidefill"></div></div>
+      <div class="topstat"><b id="tidenote">calm</b><span>Next flood</span></div>
+    </div>
+    <button class="iconbtn" id="soundbtn" title="Sound on/off">🔊</button>
+    <button class="iconbtn" id="helpbtn" title="How to play">?</button>
+    <button class="iconbtn" id="restartbtn" title="Restart battle">↻</button>
+  </div>
+
+  <div id="main">
+    <div id="boardwrap">
+      <canvas id="board" width="936" height="702"></canvas>
+      <div id="banner"></div>
+    </div>
+    <div id="side">
+      <div class="card">
+        <h3>Objective</h3>
+        <div id="objective">—</div>
+      </div>
+      <div class="card" id="unitcard">
+        <div id="unithead">
+          <canvas id="portrait" width="148" height="148"></canvas>
+          <div>
+            <div id="unitname">Select a hero</div>
+            <div id="unitclass">Click a blue-ringed unit</div>
+            <div id="unitstatus"></div>
+          </div>
+        </div>
+        <div class="hpbar"><div class="hpfill" id="hpfill" style="width:100%"></div><div class="hptext" id="hptext"></div></div>
+        <div id="statgrid">
+          <div class="stat"><b id="st-atk">–</b><span>Attack</span></div>
+          <div class="stat"><b id="st-def">–</b><span>Defense</span></div>
+          <div class="stat"><b id="st-mov">–</b><span>Move</span></div>
+          <div class="stat"><b id="st-rng">–</b><span>Range</span></div>
+        </div>
+      </div>
+      <div id="abilities"></div>
+      <div class="card" id="forecast">
+        <h3 id="forecast-title">Forecast</h3>
+        <div id="forecast-body"></div>
+      </div>
+      <div class="card">
+        <h3>Forces</h3>
+        <div id="order"></div>
+      </div>
+      <div id="log"></div>
+      <button id="endturn">END TURN ⏭</button>
+    </div>
+  </div>
+
+  <div id="bottombar">
+    <span><b>Click</b> select &amp; move</span>
+    <span><kbd>Tab</kbd> next hero</span>
+    <span><kbd>1</kbd>–<kbd>3</kbd> ability</span>
+    <span><kbd>Esc</kbd> cancel</span>
+    <span><kbd>Space</kbd> end turn</span>
+    <span style="margin-left:auto" id="hint">The tide rises every round — blue-flashing tiles flood next round.</span>
+  </div>
+
+  <!-- title -->
+  <div class="overlay show" id="title">
+    <div class="sheet">
+      <div class="gametitle">TIDEBOUND</div>
+      <div class="subtitle">Tactics of the Sinking Isles</div>
+      <p class="lore">The sea is swallowing the archipelago one tile at a time. Command five heroes across
+        three drowning battlefields — hold the high ground, shove the Hollow into the deep,
+        and <b>never end your turn on a flashing tile</b>.</p>
+      <div class="howto">
+        <div class="card"><h3>🌊 The Tide</h3><p>Every round the water rises. Tiles that <b>flash blue</b> flood next round: deep water drowns for <b>6 damage</b> and traps the careless.</p></div>
+        <div class="card"><h3>⚔️ Positioning</h3><p><b>High ground</b> grants +1 range and +25% damage. <b>Forest</b> cover halves incoming hits. Pushes, charges and counters decide fights.</p></div>
+        <div class="card"><h3>✨ Boons</h3><p>Win a battle, draft a boon. Survive all three isles and break the <b>Tide Tyrant</b> before the last rock sinks.</p></div>
+      </div>
+      <button class="bigbtn" id="startbtn">⚔ BEGIN THE CAMPAIGN</button>
+      <div><button class="ghostbtn" id="howbtn">How to play</button></div>
+    </div>
+  </div>
+
+  <!-- help -->
+  <div class="overlay" id="help">
+    <div class="sheet">
+      <h2>HOW TO PLAY</h2>
+      <div class="sub">Five heroes · three isles · one rising sea</div>
+      <div class="howto" style="grid-template-columns:1fr 1fr;">
+        <div class="card"><h3>Your turn</h3><p>Click a hero to see their <b>movement range</b> (blue) and <b>attack range</b> (red). Each hero may <b>move once and act once</b>, in any order. Click a highlighted tile to move, click an enemy in range to attack — the forecast panel shows damage, hit chance and counters first. <kbd>Tab</kbd> cycles heroes, <kbd>Space</kbd> ends the turn.</p></div>
+        <div class="card"><h3>Abilities</h3><p>Every hero has a signature ability on a cooldown (<kbd>1</kbd>–<kbd>3</kbd> or click). <b>Tidal Surge</b> shoves enemies into the sea, <b>Rain of Arrows</b> clears a 3×3 patch, <b>Renewal</b> mends the whole squad. Abilities always hit.</p></div>
+        <div class="card"><h3>Terrain</h3><p><b>▲ High ground:</b> +1 range, +25% damage dealt. <b>🌲 Forest:</b> cover — attackers hit half as often. <b>✦ Shrine:</b> heal 5 at round start. <b>Shallows</b> cost 2 move; <b>deep water</b> is impassable and deals 6 damage to anyone caught in it.</p></div>
+        <div class="card"><h3>The Hollow</h3><p>Husks swarm, Spitters poison from afar, Brutes slam whole areas, Wraiths blink behind your lines. They fear the tide too — <b>bait them onto flashing tiles</b>, then push.</p></div>
+      </div>
+      <button class="bigbtn" id="helpclose">TO BATTLE</button>
+    </div>
+  </div>
+
+  <!-- boon draft -->
+  <div class="overlay" id="boon">
+    <div class="sheet">
+      <h2>ISLE HELD!</h2>
+      <div class="stars" id="boonstars">★★★</div>
+      <div class="sub" id="boonsub">Choose a boon before the next crossing</div>
+      <div id="boons"></div>
+    </div>
+  </div>
+
+  <!-- end -->
+  <div class="overlay" id="end">
+    <div class="sheet">
+      <h2 id="endtitle">VICTORY</h2>
+      <div class="stars" id="endstars">★★★</div>
+      <p class="lore" id="endtext"></p>
+      <button class="bigbtn" id="againbtn">↻ PLAY AGAIN</button>
+    </div>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
